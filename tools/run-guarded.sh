@@ -123,10 +123,13 @@ case "$MEETING_LAYOUT" in
 esac
 if [ "$MEETING_LAYOUT" = arch ]; then
     installed_package=$(/usr/bin/pacman -Q wemeet-bin 2>/dev/null || true)
-    [ "$installed_package" = "wemeet-bin 3.26.10.401-5" ] || {
-        echo "Refusing: expected wemeet-bin 3.26.10.401-5, found: ${installed_package:-not installed}." >&2
-        exit 1
-    }
+    case "$installed_package" in
+        "wemeet-bin 3.26.10.401-5"|"wemeet-bin 3.26.10.401-6") ;;
+        *)
+            echo "Refusing: expected wemeet-bin 3.26.10.401-5 or 3.26.10.401-6, found: ${installed_package:-not installed}." >&2
+            exit 1
+            ;;
+    esac
 fi
 FRAMEWORK_OVERLAY=$FRAMEWORK
 RUNTIME_PARENT=${XDG_RUNTIME_DIR:-/tmp}
