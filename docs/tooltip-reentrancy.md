@@ -1,7 +1,7 @@
 # 共享选项 ⓘ 提示气泡：布局回调的重入生命周期
 
 适用范围：完整 SHA-256 校验通过的腾讯会议 `3.26.10.401`（x86-64），
-包括 AUR `wemeet-bin 3.26.10.401-5` 与保留原始 ELF 的官方 deb；
+包括与内置哈希一致的 AUR `wemeet-bin` 与保留原始 ELF 的官方 deb；
 Linux x86-64 / GNU libstdc++。此守卫与 PipeWire Guard 独立。
 仓库不存放腾讯 ELF、截图、core 或私人日志。
 

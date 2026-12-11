@@ -1,7 +1,7 @@
 # Maintainer: YoungJurry <YoungJurry@users.noreply.github.com>
 pkgname=wemeet-screenshare-fix
 pkgver=0.1.5
-pkgrel=1
+pkgrel=2
 pkgdesc='Wayland screen-share lifecycle guard for Tencent Meeting 3.26.10.401'
 arch=('x86_64')
 url='https://github.com/YoungJurry/wemeet-screenshare-fix'
@@ -12,11 +12,22 @@ depends=(
   'gcc-libs'
   'pipewire'
   'python'
-  'wemeet-bin=3.26.10.401-5'
+  'wemeet-bin'
   'xdg-desktop-portal-hyprland'
 )
-source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
-sha256sums=('f3785e46709655475ffe634cfaa06e34447adcf26fa4dc9461834ff4b38da852')
+source=(
+  "$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz"
+  '0001-use-file-hashes-for-compatibility.patch'
+)
+sha256sums=(
+  'f3785e46709655475ffe634cfaa06e34447adcf26fa4dc9461834ff4b38da852'
+  '4cce827ab39c12e365c896f4cc54a7e7c83c1f6262f2b6e30d4b8819acbaae59'
+)
+
+prepare() {
+  # Backport the launcher and documentation changes to the pinned release.
+  patch -d "$pkgname-$pkgver" -Np1 -i "$srcdir/0001-use-file-hashes-for-compatibility.patch"
+}
 
 build() {
   make -C "$pkgname-$pkgver" BUILD_DIR="$srcdir/build" all

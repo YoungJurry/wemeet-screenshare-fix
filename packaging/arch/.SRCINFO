@@ -1,7 +1,7 @@
 pkgbase = wemeet-screenshare-fix
 	pkgdesc = Wayland screen-share lifecycle guard for Tencent Meeting 3.26.10.401
 	pkgver = 0.1.5
-	pkgrel = 1
+	pkgrel = 2
 	url = https://github.com/YoungJurry/wemeet-screenshare-fix
 	arch = x86_64
 	license = MIT
@@ -10,9 +10,11 @@ pkgbase = wemeet-screenshare-fix
 	depends = gcc-libs
 	depends = pipewire
 	depends = python
-	depends = wemeet-bin=3.26.10.401-5
+	depends = wemeet-bin
 	depends = xdg-desktop-portal-hyprland
 	source = wemeet-screenshare-fix-0.1.5.tar.gz::https://github.com/YoungJurry/wemeet-screenshare-fix/archive/refs/tags/v0.1.5.tar.gz
+	source = 0001-use-file-hashes-for-compatibility.patch
 	sha256sums = f3785e46709655475ffe634cfaa06e34447adcf26fa4dc9461834ff4b38da852
+	sha256sums = 4cce827ab39c12e365c896f4cc54a7e7c83c1f6262f2b6e30d4b8819acbaae59
 
 pkgname = wemeet-screenshare-fix

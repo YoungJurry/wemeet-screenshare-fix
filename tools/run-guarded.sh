@@ -121,13 +121,6 @@ case "$MEETING_LAYOUT" in
         XCAST_HASHES="79e4d43d90d2f6a67834995d0dcd8ba4c49be1b934c2cfabef5f0e4894535dad"
         ;;
 esac
-if [ "$MEETING_LAYOUT" = arch ]; then
-    installed_package=$(/usr/bin/pacman -Q wemeet-bin 2>/dev/null || true)
-    [ "$installed_package" = "wemeet-bin 3.26.10.401-5" ] || {
-        echo "Refusing: expected wemeet-bin 3.26.10.401-5, found: ${installed_package:-not installed}." >&2
-        exit 1
-    }
-fi
 FRAMEWORK_OVERLAY=$FRAMEWORK
 RUNTIME_PARENT=${XDG_RUNTIME_DIR:-/tmp}
 RUNTIME_DIR=$(mktemp -d "$RUNTIME_PARENT/wemeet-screenshare-fix-$(id -u).XXXXXX")
@@ -165,6 +158,7 @@ fi
     exit 1
 }
 
+# Compatibility is determined by audited file contents, not package versions.
 original_hash=$(sha256sum "$ORIGINAL_MODULE"); original_hash=${original_hash%% *}
 xcast_hash=$(sha256sum "$XCAST"); xcast_hash=${xcast_hash%% *}
 launcher_hash=$(sha256sum "$LAUNCHER"); launcher_hash=${launcher_hash%% *}

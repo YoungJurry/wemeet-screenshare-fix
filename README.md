@@ -4,12 +4,12 @@
 并包含共享选项 ⓘ 提示气泡的布局重入修复。
 仓库不包含腾讯二进制、编译产物、core dump 或私人日志。
 
-> **严格版本绑定：** 补丁和启动器支持主流 x86-64 Linux 发行版上的腾讯会议
-> `3.26.10.401` 经 SHA-256 审计的构建，包括 Arch/CachyOS AUR
-> `wemeet-bin 3.26.10.401-5`、腾讯官方 `wemeet 3.26.10.401` deb，以及
-> 由该 deb 转换且文件字节不变的 RPM。其他构建、其他发行版重打包或任何
-> 被修改的二进制都会被拒绝。`-5` 是 AUR 包修订号，不是腾讯版本号。
-> 腾讯会议升级后必须重新审计所有偏移，不能复用现有补丁。
+> **按文件哈希判断兼容性：** 当前仅审核了 x86-64 腾讯会议
+> `3.26.10.401` 的构建，包括 Arch/CachyOS AUR `wemeet-bin`（已核对
+> `-5`、`-6`）、腾讯官方 deb，以及由该 deb 转换且文件字节不变的 RPM。
+> 启动器不检查包版本号或 AUR 修订号，只有文件 SHA-256 命中白名单才会
+> 应用修复。若腾讯会议更新后目标文件发生变化，必须重新审计，不能直接
+> 复用旧补丁。
 >
 > AUR 构建过程会使用 `patchelf` 重写 RUNPATH；官方 deb 保留腾讯原始 ELF。
 > 启动器自动识别 AUR 或 deb 布局，并按文件 SHA-256 验证，不按发行版或
@@ -23,7 +23,7 @@
 
 | 发行版/包格式 | 腾讯会议包 | 安装方式 |
 |---|---|---|
-| Arch/CachyOS | AUR `wemeet-bin 3.26.10.401-5` | `packaging/arch/PKGBUILD` |
+| Arch/CachyOS | AUR `wemeet-bin 3.26.10.401`（文件哈希匹配，不限打包修订号） | `packaging/arch/PKGBUILD` |
 | Debian/Ubuntu | 腾讯官方 `wemeet 3.26.10.401` deb | `make install` |
 | Fedora/RHEL 系 | 由同一官方 deb 转换且字节一致的 RPM | `make install` |
 | 其他 x86-64 发行版 | 文件哈希匹配的 `3.26.10.401` 包 | `make install` |
@@ -98,7 +98,7 @@ PipeWire API。
 ## 环境要求
 
 - x86-64 Linux、Hyprland 和 `xdg-desktop-portal-hyprland`；
-- Arch/CachyOS：与内置哈希一致的 `wemeet-bin 3.26.10.401-5`；
+- Arch/CachyOS：与内置哈希一致的 `wemeet-bin 3.26.10.401`；
 - Debian/Ubuntu：与内置哈希一致的腾讯官方 `wemeet 3.26.10.401` deb；
 - RPM：仅支持由同一 deb 转换且文件字节一致的包，或其他已加入哈希白名单的
   官方 RPM；
@@ -111,12 +111,15 @@ PipeWire API。
 仓库在 [`packaging/arch/`](packaging/arch/) 中提供固定版本的 `PKGBUILD`。
 它只下载并构建本仓库的 MIT 源码，不包含或重新分发腾讯会议二进制。
 
-先安装 `base-devel`，并确保已安装的腾讯会议版本严格匹配：
+先安装 `base-devel`，并查看已安装的腾讯会议版本：
 
 ```sh
 pacman -Q wemeet-bin
-# 必须输出：wemeet-bin 3.26.10.401-5
+# 已核对的示例：wemeet-bin 3.26.10.401-6
 ```
+
+修复包不锁定 `wemeet-bin` 的版本，也不阻止它升级；能否启动修复版由
+启动时的哈希校验决定。未审计的新构建即使能安装修复包，也会被启动器拒绝。
 
 `wemeet-bin` 是 AUR 依赖，若尚未安装，需要先通过 AUR helper 安装；随后构建
 并安装本修复包：
@@ -247,8 +250,8 @@ make clean test
 
 checkout 启动时优先使用当前源码及 staging 工具，不会静默使用旧安装包。
 `WEMEET_PW_GUARD_BUILD_DIR=/tmp/独立目录` 可设置开发 Guard 的编译位置。
-新发布的 `v0.1.5` 包含此 UI 布局回调守卫，并新增官方 deb/RPM 布局支持；
-AUR/Arch 的包版本校验、启动路径和 `LD_PRELOAD` 顺序保持不变。
+`v0.1.5` 包含此 UI 布局回调守卫，并新增官方 deb/RPM 布局支持；
+后续更新移除了对 AUR 包版本号的检查，启动路径和 `LD_PRELOAD` 顺序不变。
 
 从源码运行时，Guard 编译产物默认仍只写入 `/tmp`，启动器通过 `make`
 按需重建。
